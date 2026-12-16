@@ -1,0 +1,12 @@
+# Yosys-скрипт синтеза SoC (запускать из корня проекта: make synth)
+read_verilog rtl/alu_74381.v
+read_verilog rtl/control_unit.v
+read_verilog rtl/program_counter.v
+read_verilog rtl/memory_top.v
+read_verilog rtl/register_file.v
+read_verilog rtl/cpu_core.v
+read_verilog rtl/soc_top.v
+
+hierarchy -check -top soc_top
+synth -top soc_top
+stat
