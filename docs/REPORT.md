@@ -54,20 +54,20 @@
 
 ### 2.3 Таблица команд
 
-| Мнемоника | КОП (bin/hex) | Операнд | Действие |
+| Мнемоника | OpCode | Формат битов | Описание |
 |---|---|---|---|
-| `NOP` | `0000` / `0x0` | — | Пустая операция (16 тактов) |
-| `LOAD Data` | `0001` / `0x1` | 0..15 | `RegA <= Data` |
-| `ADD Data` | `0010` / `0x2` | 0..15 | `RegA <= RegA + Data` (4 бита) |
-| `SUB Data` | `0011` / `0x3` | 0..15 | `FlagLE <= (RegA <= Data)`, затем `RegA <= RegA - Data` |
-| `POST` | `0100` / `0x4` | — | Самотест АЛУ 74381: выводит в `RegOUT` 0, 1, F, E |
-| `OUT` | `0101` / `0x5` | — | `RegOUT <= RegA` |
-| `JMP Addr` | `0110` / `0x6` | `Addr/2` | `PC <= Operand * 2` |
-| `JLE Addr` | `0111` / `0x7` | `Addr/2` | Если `FlagLE = 1`: `PC <= Operand * 2` |
-| `IN_ADC` | `1000` / `0x8` | — | `RegA <= MMIO_ADC` |
-| `AND Mask` | `1001` / `0x9` | 0..15 | `RegA <= RegA & Mask`; `FlagLE <= (результат == 0)` |
-| `LDM Addr` | `1010` / `0xA` | 0..15 | `RegA <= RAM[Addr]` |
-| `STM Addr` | `1011` / `0xB` | 0..15 | `RAM[Addr] <= RegA` |
+| `NOP` | `0x0` | `0000_0000` | Пустая операция (16 тактов) |
+| `LOAD Data` | `0x1` | `0001_DDDD` | `RegA <= Data` (D — 4-битная константа) |
+| `ADD Data` | `0x2` | `0010_DDDD` | `RegA <= RegA + Data` (по модулю 16) |
+| `SUB Data` | `0x3` | `0011_DDDD` | `FlagLE <= (RegA <= Data)`, затем `RegA <= RegA - Data` |
+| `POST` | `0x4` | `0100_0000` | Самотест АЛУ 74381: выводит в `RegOUT` 0, 1, F, E |
+| `OUT` | `0x5` | `0101_0000` | `RegOUT <= RegA` |
+| `JMP Addr` | `0x6` | `0110_AAAA` | Безусловный переход: `PC <= AAAA * 2` |
+| `JLE Addr` | `0x7` | `0111_AAAA` | Если `FlagLE = 1`: `PC <= AAAA * 2` |
+| `IN_ADC` | `0x8` | `1000_0000` | `RegA <= MMIO_ADC` |
+| `AND Mask` | `0x9` | `1001_MMMM` | `RegA <= RegA & Mask`; `FlagLE <= (результат == 0)` |
+| `LDM Addr` | `0xA` | `1010_AAAA` | `RegA <= RAM[Addr]` |
+| `STM Addr` | `0xB` | `1011_AAAA` | `RAM[Addr] <= RegA` |
 
 **Флаги.** Команда `SUB Data` до вычитания фиксирует `FlagLE = (RegA <= Data)` — используется для пороговых сравнений в Battery Monitor. Команда `AND Mask` после операции фиксирует `FlagLE = (RegA & Mask == 0)` — используется для проверки битов в задаче №17. Условный переход `JLE` срабатывает при `FlagLE = 1`.
 
