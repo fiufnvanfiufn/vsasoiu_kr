@@ -17,6 +17,13 @@ module tb_task3;
     integer    i;
     integer    errors;
 
+    // Удобные для просмотра в GTKWave/VCD псевдонимы ячеек RAM[0..4]
+    wire [3:0] ram0 = dut.u_cpu.u_memory.data_ram[0];
+    wire [3:0] ram1 = dut.u_cpu.u_memory.data_ram[1];
+    wire [3:0] ram2 = dut.u_cpu.u_memory.data_ram[2];
+    wire [3:0] ram3 = dut.u_cpu.u_memory.data_ram[3];
+    wire [3:0] ram4 = dut.u_cpu.u_memory.data_ram[4];
+
     soc_top #(.PROG_HEX("firmware/task3_program.hex")) dut (
         .clk         (clk),
         .rst         (rst),

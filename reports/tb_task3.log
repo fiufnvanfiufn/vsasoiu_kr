@@ -7,4 +7,4 @@ VCD info: dumpfile task3_binary.vcd opened for output.
 [ OK ] X=13 (1101) -> RAM[1..4]=1101
 [ OK ] X=15 (1111) -> RAM[1..4]=1111
 TB_TASK3: PASS — все 7 тестовых значений корректны
-rtl/tb_task3.v:83: $finish called at 70140000 (1ps)
+rtl/tb_task3.v:90: $finish called at 70140000 (1ps)
