@@ -1,5 +1,7 @@
 # Курсовой проект ВС АСОИУ — группа ИУ5-51Б, вариант 19
 
+**Репозиторий проекта:** https://github.com/fiufnvanfiufn/vsasoiu_vkr
+
 ## Вариант
 
 Скрипт из `variants.md` (`2026-ИУ5-51Б-19-kursovik`):
@@ -49,7 +51,9 @@ docs/
   REPORT.md           - отчёт по курсовой работе (ISA, схема, коды, тесты, синтез)
   РПЗ_ИУ5-51Б_вариант19.docx - оформленный РПЗ по шаблону МГТУ (титульник, аннотация, содержание, разделы, приложение с кодами)
   РПЗ_ИУ5-51Б_вариант19.pdf  - PDF-версия РПЗ
-  figures/            - рисунки для РПЗ (структурная схема и временные диаграммы)
+  Презентация_ИУ5-51Б_вариант19.pptx - презентация к защите (14 слайдов, с заметками докладчика)
+  Презентация_ИУ5-51Б_вариант19.pdf  - PDF-версия презентации
+  figures/            - рисунки для РПЗ и презентации (структурная схема и временные диаграммы)
 Makefile              - сборка, проверка, симуляция, синтез
 ```
 
@@ -111,10 +115,10 @@ git add .
 git commit -m "Курсовой проект: SoC, ассемблер, задачи 17 и 24, верификация"
 
 # Создайте пустой репозиторий на GitHub и привяжите его:
-git remote add origin https://github.com/<логин>/<репозиторий>.git
+git remote add origin https://github.com/fiufnvanfiufn/vsasoiu_vkr.git
 git branch -M main
 git push -u origin main
 ```
 
 Проверить привязку: `git remote -v`. Если remote уже был настроен и нужно изменить URL:
-`git remote set-url origin https://github.com/<логин>/<репозиторий>.git`.
+`git remote set-url origin https://github.com/fiufnvanfiufn/vsasoiu_vkr.git`.
