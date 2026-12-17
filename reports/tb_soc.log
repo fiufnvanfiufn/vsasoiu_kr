@@ -1,0 +1,19 @@
+VCD info: dumpfile battery_monitor.vcd opened for output.
+[ OK ] V= 0 -> reg_out=1, led_bar=00001
+[ OK ] V= 1 -> reg_out=1, led_bar=00001
+[ OK ] V= 2 -> reg_out=1, led_bar=00001
+[ OK ] V= 3 -> reg_out=1, led_bar=00001
+[ OK ] V= 4 -> reg_out=2, led_bar=00011
+[ OK ] V= 5 -> reg_out=2, led_bar=00011
+[ OK ] V= 6 -> reg_out=2, led_bar=00011
+[ OK ] V= 7 -> reg_out=3, led_bar=00111
+[ OK ] V= 8 -> reg_out=3, led_bar=00111
+[ OK ] V= 9 -> reg_out=3, led_bar=00111
+[ OK ] V=10 -> reg_out=4, led_bar=01111
+[ OK ] V=11 -> reg_out=4, led_bar=01111
+[ OK ] V=12 -> reg_out=4, led_bar=01111
+[ OK ] V=13 -> reg_out=5, led_bar=11111
+[ OK ] V=14 -> reg_out=5, led_bar=11111
+[ OK ] V=15 -> reg_out=5, led_bar=11111
+TB_SOC: PASS — все 16 значений обработаны корректно
+rtl/tb_soc.v:72: $finish called at 65020000 (1ps)
