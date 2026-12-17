@@ -72,10 +72,28 @@ make sim
 # Всё сразу
 make all
 
+# Интерактивный ввод X / V (реальная симуляция)
+make interactive
+
 # Открыть временные диаграммы в GTKWave
 gtkwave task3_binary.vcd
 gtkwave battery_monitor.vcd
 ```
+
+### Интерактивная демонстрация
+
+```bash
+make interactive
+# или
+python3 toolchain/interactive_demo.py
+```
+
+В меню выбирается задача:
+- **1** — ввести `X` от 0 до 15, процессор выполнит задачу №17 и выведет биты в `RAM[1..4]`;
+- **2** — ввести `V` от 0 до 15, программа Battery Monitor выведет уровень 1..5 и ASCII-шкалу светодиодов;
+- **q** — выход.
+
+Также можно запустить без меню: `python3 toolchain/interactive_demo.py --x 5` или `--v 8`.
 
 ## Ассемблер
 
@@ -90,10 +108,10 @@ python3 toolchain/assembler.py firmware/battery_monitor.asm \
 
 ## Результаты проверки
 
-- `cross_verify.py`: **PASS** — обе прошивки (31 и 24 байта) и `microcode.hex` совпадают с эталоном, `.hex` и `.bin` эквивалентны.
+- `cross_verify.py`: **PASS** — обе прошивки (31 и 22 байта) и `microcode.hex` совпадают с эталоном, `.hex` и `.bin` эквивалентны.
 - `tb_task3.v`: **PASS** — задача №17 проверена на X = 0, 1, 5, 8, 10, 13, 15.
 - `tb_soc.v`: **PASS** — задача №24 проверена на всех 16 значениях MMIO_ADC (0..15).
-- Синтез Yosys 0.33 (Xilinx 7-series): 82 LUT, 25 FDCE, 1 RAM32M (подробно в `docs/REPORT.md` и `reports/`).
+- Синтез Yosys 0.33 (Xilinx 7-series): 78 LUT, 25 FDCE, 1 RAM32M (подробно в `docs/REPORT.md`).
 
 ## Синтез
 

@@ -4,6 +4,7 @@
 #   make asm     — сгенерировать microcode.hex и прошивки .hex/.bin
 #   make verify  — cross-verification эталона и вывода ассемблера
 #   make sim     — скомпилировать и прогнать оба самопроверяющих тестбенча
+#   make interactive — интерактивный ввод X/V с реальной симуляцией
 #   make all     — asm + verify + sim
 #   make synth         — синтез через Yosys (если установлен)
 #   make synth-xilinx  — синтез под Xilinx 7-series (оценка LUT/FF/RAM)
@@ -14,7 +15,7 @@ VVP      ?= vvp
 PYTHON   ?= python3
 BUILD    := build
 
-.PHONY: all asm verify sim synth synth-xilinx clean
+.PHONY: all asm verify sim interactive synth synth-xilinx clean
 
 all: asm verify sim
 
@@ -43,6 +44,9 @@ sim: $(BUILD)
 		rtl/soc_top.v rtl/tb_soc.v
 	$(VVP) $(BUILD)/tb_soc.vvp | tee $(BUILD)/tb_soc.log
 	@grep -q "TB_SOC: PASS" $(BUILD)/tb_soc.log
+
+interactive: asm
+	$(PYTHON) toolchain/interactive_demo.py
 
 synth: $(BUILD)
 	@command -v yosys >/dev/null 2>&1 || \

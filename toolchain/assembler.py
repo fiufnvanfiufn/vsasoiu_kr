@@ -21,7 +21,7 @@ OPCODES = {
     "LOAD":   0x1,  # 0001: RegA <= Data
     "ADD":    0x2,  # 0010: RegA <= RegA + Data (АЛУ 74381: S=011, Cn=0)
     "SUB":    0x3,  # 0011: RegA <= RegA - Data, флаг LE = (A <= Data)
-    "POST":   0x4,  # 0100: Самотестирование АЛУ 74381 при старте
+    # 0x4 — резерв (не используется)
     "OUT":    0x5,  # 0101: RegOUT <= RegA
     "JMP":    0x6,  # 0110: Безусловный переход на чётный адрес (Addr * 2)
     "JLE":    0x7,  # 0111: Переход, если flag_le == 1 (Addr * 2)
@@ -82,18 +82,6 @@ def generate_microcode_rom():
         0: uword(ld_b=1, src_sel=0),
         1: uword(s=0b010, cn=1, ld_flag=1),
         2: uword(s=0b010, cn=1, ld_a=1),
-    })
-
-    # 0x4 POST: самотестирование АЛУ 74381 (вывод 0 -> 1 -> F -> E в RegOUT)
-    set_uprog(OPCODES["POST"], {
-        0:  uword(s=0b000, ld_a=1, ld_b=1),
-        1:  uword(s=0b000, ld_out=1),
-        4:  uword(s=0b011, cn=1, ld_a=1),
-        5:  uword(s=0b011, cn=0, ld_out=1),
-        8:  uword(s=0b111, ld_a=1),
-        9:  uword(s=0b111, ld_out=1),
-        12: uword(s=0b010, cn=0, ld_a=1),
-        13: uword(s=0b011, cn=0, ld_out=1),
     })
 
     # 0x5 OUT: RegOUT <= RegA (RegB <= 0, RegOUT <= RegA + 0)
@@ -225,7 +213,7 @@ def assemble_program(source_text):
                     f"0..{MAX_JUMP_TARGET} (4-битный операнд хранит target/2)"
                 )
             operand = (target // 2) & MASK4
-        elif mnem in ("NOP", "POST", "OUT", "IN_ADC"):
+        elif mnem in ("NOP", "OUT", "IN_ADC"):
             operand = 0
         elif mnem in ("LDM", "STM"):
             val = _resolve_operand(op_str, symbols, line_no)

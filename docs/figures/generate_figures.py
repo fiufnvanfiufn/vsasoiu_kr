@@ -16,84 +16,174 @@ plt.rcParams["axes.unicode_minus"] = False
 
 
 # ---------------------------------------------------------------------------
-# 1. Структурная схема SoC
+# 1. Детализированная структурная схема SoC
 # ---------------------------------------------------------------------------
 def draw_scheme():
-    fig, ax = plt.subplots(figsize=(10.2, 5.3), dpi=220)
-    ax.set_xlim(0, 102)
-    ax.set_ylim(0, 52)
+    from matplotlib.patches import Rectangle
+
+    fig, ax = plt.subplots(figsize=(8.8, 4.63), dpi=300)
+    ax.set_xlim(0, 122)
+    ax.set_ylim(0, 64)
     ax.axis("off")
 
-    def box(x, y, w, h, text, fs=7.5, fill="#f7f7f7", lw=1.1, dashed=False):
-        p = FancyBboxPatch(
-            (x, y), w, h,
-            boxstyle="round,pad=0.25,rounding_size=0.8",
-            facecolor=fill, edgecolor="black", linewidth=lw,
-            linestyle="--" if dashed else "-", zorder=2,
-        )
-        ax.add_patch(p)
+    def box(x, y, w, h, title, body="", fs_t=8.5, fs_b=7.2):
+        ax.add_patch(Rectangle((x, y), w, h, facecolor="white", edgecolor="black",
+                               linewidth=1.05, zorder=2))
+        if body:
+            ax.text(x + w / 2, y + h * 0.72, title, ha="center", va="center",
+                    fontsize=fs_t, fontweight="bold", zorder=3)
+            ax.text(x + w / 2, y + h * 0.30, body, ha="center", va="center",
+                    fontsize=fs_b, zorder=3, linespacing=1.22)
+        else:
+            ax.text(x + w / 2, y + h / 2, title, ha="center", va="center",
+                    fontsize=fs_t, fontweight="bold", zorder=3, linespacing=1.2)
+
+    def inner_box(x, y, w, h, text, fs=7.3):
+        ax.add_patch(Rectangle((x, y), w, h, facecolor="#fafafa", edgecolor="black",
+                               linewidth=0.8, zorder=3))
         ax.text(x + w / 2, y + h / 2, text, ha="center", va="center",
-                fontsize=fs, zorder=3, linespacing=1.25)
-        return x, y, w, h
+                fontsize=fs, zorder=4)
 
-    def arrow(x1, y1, x2, y2, text="", fs=6.6, rad=0.0, style="-|>", lw=1.0, ls="-"):
-        arr = FancyArrowPatch(
-            (x1, y1), (x2, y2),
-            arrowstyle=style, mutation_scale=9, linewidth=lw,
-            color="black", connectionstyle=f"arc3,rad={rad}",
-            linestyle=ls, zorder=4,
-        )
-        ax.add_patch(arr)
-        if text:
-            ax.text((x1 + x2) / 2, (y1 + y2) / 2 + 1.2, text,
-                    ha="center", va="bottom", fontsize=fs, zorder=5,
-                    bbox=dict(facecolor="white", edgecolor="none", pad=0.5))
+    def wire(points, arrow=True, lw=1.0, ls="-"):
+        xs = [p[0] for p in points]
+        ys = [p[1] for p in points]
+        if arrow and len(points) >= 2:
+            ax.plot(xs[:-1], ys[:-1], color="black", lw=lw, linestyle=ls, zorder=1,
+                    solid_capstyle="butt")
+            arr = FancyArrowPatch(points[-2], points[-1], arrowstyle="-|>",
+                                  mutation_scale=7.5, linewidth=lw, color="black",
+                                  linestyle=ls, shrinkA=0, shrinkB=0, zorder=4)
+            ax.add_patch(arr)
+        else:
+            ax.plot(xs, ys, color="black", lw=lw, linestyle=ls, zorder=1,
+                    solid_capstyle="butt")
 
-    # Корпуса
-    box(1.5, 1.5, 99, 49, "", fill="white", lw=1.2)
-    ax.text(3.0, 48.3, "soc_top", fontsize=8.5, fontweight="bold", va="top")
-    box(4.5, 5.5, 76.5, 39.5, "", fill="white", lw=1.0, dashed=True)
-    ax.text(6.0, 43.2, "cpu_core", fontsize=8.0, fontweight="bold", va="top", style="italic")
+    def label(x, y, text, fs=6.4, ha="center", va="center", rot=0):
+        ax.text(x, y, text, ha=ha, va=va, fontsize=fs, rotation=rot, zorder=6,
+                bbox=dict(facecolor="white", edgecolor="none", pad=0.5))
 
-    # Модули
-    box(6.5, 29.5, 18.5, 10.0, "program_counter\nPC (8 бит)\nSMT (4 бита)")
-    box(29.5, 29.5, 21.5, 10.0, "memory_top\nПЗУ программ 256×8\nОЗУ данных 16×4")
-    box(55.5, 29.5, 21.5, 10.0, "control_unit\nПЗУ микрокоманд 256×16")
-    box(8.0, 11.0, 21.0, 11.0, "alu_74381\nАЛУ 4 бита\n(8 функций, флаг LE)")
-    box(34.5, 11.0, 32.5, 11.0, "register_file\nRegA, RegB, RegOut, FlagLE")
+    def dot(x, y):
+        ax.plot([x], [y], marker="o", markersize=2.4, color="black", zorder=5)
 
-    # Тракт данных
-    arrow(25.2, 34.5, 29.3, 34.5, "pc[7:0]")
-    arrow(51.2, 34.5, 55.3, 34.5, "inst[7:0]")
-    arrow(34.4, 17.8, 29.3, 17.8, "A, B")
-    arrow(29.3, 14.2, 34.4, 14.2, "F, LE")
+    # Внешняя рамка SoC
+    ax.add_patch(Rectangle((1, 1), 120, 61, facecolor="none", edgecolor="#333333",
+                           linewidth=1.25, zorder=0))
+    ax.text(118.5, 60.3, "soc_top", fontsize=9.5, fontweight="bold",
+            va="center", ha="right")
 
-    # Шина управления
-    ax.plot([66.0, 66.0, 15.0], [29.3, 26.0, 26.0], color="black", lw=1.0, zorder=1)
-    arrow(15.0, 26.0, 15.0, 29.3, "")
-    arrow(41.0, 26.0, 41.0, 29.3, "")
-    arrow(22.0, 26.0, 22.0, 22.3, "")
-    arrow(61.0, 26.0, 61.0, 22.3, "")
-    ax.text(42.8, 25.3, "управляющие сигналы: alu_s, cn, ld_*, src_sel, ram_we",
-            ha="center", va="center", fontsize=6.4,
-            bbox=dict(facecolor="white", edgecolor="none", pad=0.8))
-    ax.text(8.0, 27.3, "ld_pc,\nld_pc_le", fontsize=5.8, ha="left", va="center", linespacing=1.0)
-    ax.text(23.0, 24.4, "alu_s, cn", fontsize=5.8, ha="left", va="center")
-    ax.text(62.0, 24.4, "ld_a, ld_b,\nld_out, ld_flag", fontsize=5.8, ha="left", va="center", linespacing=1.0)
+    # Блоки верхнего уровня
+    box(5, 47, 16, 10, "program_counter", "PC[7:0]   SMT[3:0]\nclk / rst")
+    box(30, 47, 19, 10, "ПЗУ программ", "256 × 8\nmemory_top.prog_rom")
+    box(66, 47, 26, 10, "control_unit",
+        "ПЗУ микрокоманд 256×16\nадрес {КОП[7:4], SMT[3:0]}")
 
-    # Внешний ввод MMIO и выход LED
-    arrow(0.5, 8.0, 40.0, 8.0, "mmio_adc_in[3:0]  (MMIO_ADC, 0..15)")
-    arrow(40.0, 8.0, 40.0, 10.8, "")
+    # Блоки среднего уровня
+    box(5, 32, 20, 9, "Логика перехода",
+        "do_jump = ld_pc |\n(ld_pc_le & flag_le)")
+    box(31, 30, 22, 11, "MUX RegB",
+        "00  imm_data[3:0]\n01  mmio_adc_in[3:0]\n10  ram_rdata[3:0]\n11  0000")
 
-    box(83.5, 17.0, 15.0, 10.5, "Декодер\nLED-шкалы", fs=7.2)
-    arrow(67.2, 17.0, 83.3, 22.2, "reg_out[3:0]", rad=-0.12)
-    arrow(98.7, 22.2, 101.2, 22.2, "")
-    ax.text(101.3, 22.2, "led_bar[4:0]", fontsize=6.6, va="center", ha="left")
-    ax.text(6.0, 3.4, "clk, rst — синхронизация и сброс", fontsize=6.4,
-            style="italic", va="center")
+    # register_file с четырьмя регистрами внутри
+    ax.add_patch(Rectangle((64, 29.5), 28, 14.5, facecolor="white", edgecolor="black",
+                           linewidth=1.05, zorder=2))
+    ax.text(78, 42.55, "register_file", ha="center", va="center", fontsize=9.0,
+            fontweight="bold", zorder=4)
+    inner_box(65.5, 36.2, 12, 4.8, "RegA[3:0]")
+    inner_box(78.5, 36.2, 12, 4.8, "RegB[3:0]")
+    inner_box(65.5, 30.6, 12, 4.8, "RegOut[3:0]")
+    inner_box(78.5, 30.6, 12, 4.8, "FlagLE")
 
-    fig.tight_layout(pad=0.2)
-    fig.savefig(OUT / "fig1_scheme.png", dpi=220, facecolor="white")
+    # Нижние блоки
+    box(64, 7, 28, 12, "ALU 74381",
+        "4 бита, 8 функций\na = RegA,  b = RegB\nf[3:0] = op(a, b, cn)\nle = (a ≤ b)")
+    box(31, 7, 22, 11, "ОЗУ данных", "16 × 4\nmemory_top.data_ram\naddr · wdata · ram_we")
+    box(5, 15, 20, 9, "MMIO_ADC", "mmio_adc_in[3:0]\nвход: 0..15")
+    box(96, 20, 16, 11, "Декодер LED", "reg_out[3:0] →\nled_bar[4:0]\n(1..5 делений)")
+
+    # --- Тракт команд и PC ---
+    wire([(21, 52), (30, 52)])
+    label(25.5, 53.0, "pc[7:0]")
+
+    # smt -> control_unit (верхний маршрут)
+    wire([(13, 57), (13, 58.8), (79, 58.8), (79, 57)])
+    label(43, 59.45, "smt[3:0]")
+
+    # inst: ROM -> control_unit + ветви КОП / imm_data / jump_imm
+    wire([(49, 52), (66, 52)])
+    label(57.5, 53.0, "inst[7:0]  (КОП[7:4])")
+    dot(57, 52)
+    # jump_imm в PC
+    wire([(57, 52), (57, 60.6), (9, 60.6), (9, 57)])
+    label(32, 61.35, "jump_imm[3:0]")
+    # imm_data в MUX и ОЗУ
+    wire([(57, 52), (57, 25), (46, 25)], arrow=False)
+    dot(46, 25)
+    wire([(46, 25), (46, 30)])
+    wire([(46, 25), (46, 18)])
+    label(51.5, 25.85, "imm_data[3:0]")
+
+    # --- MUX RegB -> register_file ---
+    wire([(53, 36), (64, 36)])
+    label(58.5, 36.95, "mux_b_in[3:0]")
+
+    # --- Регистры <-> АЛУ ---
+    wire([(68, 29.5), (68, 19)])
+    label(67.3, 24.2, "RegA[3:0]", rot=90, fs=6.0)
+    wire([(74, 29.5), (74, 19)])
+    label(73.3, 24.2, "RegB[3:0]", rot=90, fs=6.0)
+    wire([(80, 19), (80, 29.5)])
+    label(80.7, 24.2, "alu_f[3:0]", rot=90, fs=6.0)
+    wire([(88, 19), (88, 29.5)])
+    label(88.7, 24.2, "le", rot=90, fs=6.0)
+
+    # --- reg_out -> декодер LED -> led_bar ---
+    wire([(92, 33), (94, 33), (94, 25.5), (96, 25.5)])
+    label(94.5, 34.1, "reg_out[3:0]")
+    wire([(112, 25.5), (119, 25.5)])
+    label(115.5, 26.8, "led_bar[4:0]")
+
+    # --- MMIO_ADC -> MUX ---
+    wire([(18, 24), (18, 27.2), (41, 27.2), (41, 30)])
+    label(29.5, 28.05, "mmio_adc_in[3:0]")
+
+    # --- ОЗУ: ram_rdata -> MUX, addr/wdata/ram_we ---
+    wire([(34, 18), (34, 30)])
+    label(36.8, 23.6, "ram_rdata[3:0]", ha="left", fs=6.0)
+    wire([(64, 32), (60, 32), (60, 21), (50, 21), (50, 18)])
+    label(55.2, 21.8, "wdata[3:0] = RegA", fs=6.0)
+    label(44.8, 21.8, "addr[3:0]", rot=90, fs=6.0)
+
+    # --- flag_le -> логика перехода ---
+    wire([(64, 31.5), (59, 31.5), (59, 26.5), (27, 26.5), (27, 36), (25, 36)])
+    label(42, 27.25, "flag_le")
+
+    # --- Логика перехода -> PC ---
+    wire([(10, 41), (10, 47)])
+    label(11.0, 43.8, "do_jump", ha="left")
+
+    # --- Шина управления из control_unit ---
+    wire([(79, 47), (79, 45.5)], arrow=False)
+    ax.plot([20, 88], [45.5, 45.5], color="black", lw=1.25, zorder=1)
+    # ветви управления
+    wire([(20, 45.5), (20, 41)])
+    label(20.2, 43.1, "ld_pc, ld_pc_le", ha="left")
+    wire([(40, 45.5), (40, 41)])
+    label(40.8, 43.1, "src_sel[1:0]", ha="left")
+    wire([(86, 45.5), (86, 44)])
+    label(78.0, 46.25, "ld_a, ld_b, ld_out, ld_flag", fs=6.1)
+    wire([(61, 45.5), (61, 13.5), (64, 13.5)])
+    label(56.0, 14.4, "alu_s[2:0], cn", fs=6.1)
+    wire([(28, 45.5), (28, 14.5), (31, 14.5)])
+    label(29.2, 22.5, "ram_we", ha="left", fs=6.1)
+
+    # Примечание
+    ax.text(4, 3.3,
+            "Точка — соединение цепей; пересечение без точки — разные цепи.  "
+            "clk / rst — общие сигналы синхронизации и сброса для всех регистров и памяти.",
+            fontsize=6.3, style="italic", va="center")
+
+    fig.tight_layout(pad=0.15)
+    fig.savefig(OUT / "fig1_scheme.png", dpi=300, facecolor="white")
     plt.close(fig)
 
 
@@ -176,7 +266,7 @@ def value_at(events, t):
     return val
 
 
-OPC = {0: "NOP", 1: "LOAD", 2: "ADD", 3: "SUB", 4: "POST", 5: "OUT",
+OPC = {0: "NOP", 1: "LOAD", 2: "ADD", 3: "SUB", 5: "OUT",
        6: "JMP", 7: "JLE", 8: "IN_ADC", 9: "AND", 10: "LDM", 11: "STM"}
 
 
@@ -186,7 +276,7 @@ def fmt_inst(v):
     op = v >> 4
     arg = v & 0xF
     name = OPC.get(op, f"?{op:X}")
-    if name in ("NOP", "POST", "OUT", "IN_ADC"):
+    if name in ("NOP", "OUT", "IN_ADC"):
         return name
     if name in ("JMP", "JLE"):
         return f"{name} {arg * 2}"  # абсолютный адрес перехода
@@ -284,8 +374,8 @@ def draw_task3_waveform():
     ]
     ev = parse_vcd(ROOT / "task3_binary.vcd", wanted)
 
-    # Ищем в 6-м тесте (X=13, старт ~50120 нс) окно от pc=0x12 до pc=0x1E
-    start_search = 49000.0
+    # Ищем в тесте X=5 (старт ~20040 нс) окно от pc=0x12 до pc=0x1E
+    start_search = 19000.0
     pc = ev["tb_task3.dut.u_cpu.pc"]
     t_start = None
     for tt, v in pc:
@@ -314,7 +404,7 @@ def draw_task3_waveform():
     kinds = ["bus", "bus", "bus", "bit", "bus"]
     draw_digital_figure(
         "fig2_task3_wave.png", evs, labels, fmts, kinds, t0, t1,
-        "Выполнение проверки бита 1 и обнуления RAM[3] (X = 13, 1101b)",
+        "Выполнение проверки бита 1 и обнуления RAM[3] (X = 5, 0101b)",
         figsize=(10.2, 4.6), tick_step=100,
     )
 
