@@ -131,10 +131,10 @@ git add .
 git commit -m "Курсовой проект: SoC, ассемблер, задачи 17 и 24, верификация"
 
 # Создайте пустой репозиторий на GitHub и привяжите его:
-git remote add origin https://github.com/fiufnvanfiufn/vsasoiu_vkr.git
+git remote add origin https://github.com/fiufnvanfiufn/vsasoiu_kr.git
 git branch -M main
 git push -u origin main
 ```
 
 Проверить привязку: `git remote -v`. Если remote уже был настроен и нужно изменить URL:
-`git remote set-url origin https://github.com/fiufnvanfiufn/vsasoiu_vkr.git`.
+`git remote set-url origin https://github.com/fiufnvanfiufn/vsasoiu_kr.git`.
